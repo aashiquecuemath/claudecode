@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — Installation Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f0f;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --surface3: #252525;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.15);
+    --accent: #4B8BF5;
+    --accent-dim: rgba(75,139,245,0.1);
+    --accent-border: rgba(75,139,245,0.3);
+    --text: #e8e8e8;
+    --text-muted: #888;
+    --text-dim: #555;
+    --green: #3dd68c;
+    --green-dim: rgba(61,214,140,0.1);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --code-bg: #111;
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'DM Sans', sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+  /* HEADER */
+  .header { padding: 40px 40px 32px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; top: -60px; right: -60px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(75,139,245,0.07) 0%, transparent 70%); pointer-events: none; }
+  .header-tag { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--accent); background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 20px; padding: 3px 10px; margin-bottom: 14px; letter-spacing: 0.5px; }
+  .header-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .header h1 { font-family: var(--display); font-size: 34px; font-weight: 700; letter-spacing: -0.5px; color: #fff; line-height: 1.1; margin-bottom: 8px; }
+  .header h1 span { color: var(--accent); }
+  .header-sub { font-size: 13px; color: var(--text-muted); font-weight: 300; }
+
+  /* OS TOGGLE */
+  .os-bar { padding: 16px 40px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .os-label { font-size: 12px; color: var(--text-dim); font-family: var(--mono); letter-spacing: 0.5px; text-transform: uppercase; margin-right: 4px; }
+  .os-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .os-btn:hover { border-color: var(--border-hover); color: var(--text); }
+  .os-btn.active { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+  .os-btn svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
+  .os-divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+  .os-note { margin-left: auto; font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+
+  /* PREREQ */
+  .prereq { padding: 12px 40px; background: var(--amber-dim); border-bottom: 1px solid rgba(245,166,35,0.15); display: flex; align-items: center; gap: 10px; font-size: 13px; color: #b8912e; }
+  .prereq strong { color: var(--amber); font-weight: 500; }
+
+  /* CONTENT PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* MAIN */
+  .main { max-width: 800px; margin: 0 auto; padding: 32px 40px 56px; }
+
+  /* METHOD BADGE (Mac) */
+  .method-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-family: var(--mono); padding: 3px 10px; border-radius: 20px; margin-bottom: 20px; letter-spacing: 0.3px; }
+  .method-badge.recommended { background: rgba(61,214,140,0.1); border: 1px solid rgba(61,214,140,0.25); color: #3dd68c; }
+  .method-badge.alt { background: var(--surface3); border: 1px solid var(--border); color: var(--text-dim); }
+
+  .method-divider { display: flex; align-items: center; gap: 12px; margin: 28px 0 20px; }
+  .method-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .method-divider-text { font-size: 11px; font-family: var(--mono); color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* STEP */
+  .step { margin-bottom: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; transition: border-color 0.2s; }
+  .step:hover { border-color: var(--border-hover); }
+  .step-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-num.plain { background: var(--surface3); border-color: var(--border); color: var(--text-muted); }
+  .step-title { font-family: var(--display); font-size: 14px; font-weight: 600; color: #fff; letter-spacing: -0.2px; }
+  .step-body { padding: 12px 16px; }
+  .step-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+  .step-desc code { font-family: var(--mono); font-size: 12px; background: var(--surface3); padding: 1px 5px; border-radius: 3px; color: var(--text); }
+
+  /* CMDS */
+  .cmds { display: flex; flex-direction: column; gap: 5px; }
+  .cmd-label { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; margin: 8px 0 3px; }
+  .cmd-label.if-label { color: rgba(245,166,35,0.55); }
+  .cmd-row { display: flex; align-items: center; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; transition: border-color 0.15s; }
+  .cmd-row:hover { border-color: var(--border-hover); }
+  .cmd-prompt { padding: 0 10px; color: var(--accent); font-family: var(--mono); font-size: 14px; flex-shrink: 0; opacity: 0.45; user-select: none; }
+  .cmd-text { font-family: var(--mono); font-size: 13px; color: #d4d4d4; flex: 1; padding: 9px 8px 9px 0; user-select: all; word-break: break-all; }
+  .copy-btn { display: flex; align-items: center; gap: 5px; padding: 0 13px; background: transparent; border: none; border-left: 1px solid var(--border); color: var(--text-dim); font-family: var(--body); font-size: 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap; align-self: stretch; }
+  .copy-btn:hover { background: var(--surface3); color: var(--text); }
+  .copy-btn.success { color: var(--green); border-left-color: rgba(61,214,140,0.2); background: var(--green-dim); }
+  .copy-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* NOTE */
+  .note { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 9px 12px; background: var(--accent-dim); border-left: 2px solid var(--accent-border); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 12px; color: #7aA8e8; line-height: 1.5; }
+  .note strong { color: var(--accent); font-weight: 500; }
+  .note svg { width: 13px; height: 13px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; margin-top: 1px; }
+  .note.warn { background: var(--amber-dim); border-left-color: rgba(245,166,35,0.3); color: #b8912e; }
+  .note.warn svg { stroke: var(--amber); }
+  .note.warn strong { color: var(--amber); }
+
+  /* FOOTER */
+  .footer { max-width: 800px; margin: 0 auto; padding: 0 40px 48px; }
+  .footer-title { font-family: var(--display); font-size: 12px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .footer-items { display: flex; flex-direction: column; gap: 7px; }
+  .footer-item { display: flex; gap: 10px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .footer-item strong { color: var(--text); font-weight: 500; }
+  .footer-item::before { content: '—'; color: var(--text-dim); flex-shrink: 0; }
+
+  @media (max-width: 600px) {
+    .header, .main, .footer { padding-left: 20px; padding-right: 20px; }
+    .prereq, .os-bar { padding-left: 20px; padding-right: 20px; }
+    .header h1 { font-size: 26px; }
+    .os-note { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-tag"><span class="header-dot"></span> Terminal · CLI</div>
+  <h1>Claude <span>Code</span><br>Installation Guide</h1>
+  <p class="header-sub">Step-by-step setup for non-technical users — commands you can copy and run</p>
+</header>
+
+<!-- OS TOGGLE -->
+<div class="os-bar">
+  <span class="os-label">Platform</span>
+  <button class="os-btn active" id="btn-win" onclick="switchOS('win')">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 5.6L10.5 4.5V11.5H3V5.6ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.4V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z"/></svg>
+    Windows
+  </button>
+  <button class="os-btn" id="btn-mac" onclick="switchOS('mac')">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 22C7.78 22.05 6.8 20.68 5.96 19.47C4.25 17 2.94 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"/></svg>
+    macOS
+  </button>
+  <span class="os-divider"></span>
+  <span class="os-note">Open Terminal · Run commands in order</span>
+</div>
+
+<!-- ═══════════════════════════════ WINDOWS ═══════════════════════════════ -->
+<div class="panel active" id="panel-win">
+  <div class="prereq">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Open <strong>PowerShell as Administrator</strong> — Start menu → search "PowerShell" → right-click → <em>Run as administrator</em></span>
+  </div>
+  <main class="main">
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">1</div><div class="step-title">Check if Node.js is installed</div></div>
+      <div class="step-body">
+        <p class="step-desc">Node.js is the engine Claude Code runs on. If the version shown is below v18, or you get an error, run the install command below.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">node --version</span><button class="copy-btn" onclick="copy(this,'node --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">npm --version</span><button class="copy-btn" onclick="copy(this,'npm --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-label if-label">↳ If not installed or below v18</div>
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">winget install OpenJS.NodeJS.LTS</span><button class="copy-btn" onclick="copy(this,'winget install OpenJS.NodeJS.LTS')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+        <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span><strong>After installing</strong> — close PowerShell and open a new Administrator window before continuing.</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">2</div><div class="step-title">Verify Node.js is v18 or above</div></div>
+      <div class="step-body">
+        <p class="step-desc">Confirm both commands return version numbers. The node version must start with v18 or higher.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">node --version</span><button class="copy-btn" onclick="copy(this,'node --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">npm --version</span><button class="copy-btn" onclick="copy(this,'npm --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">3</div><div class="step-title">Check if Git is installed</div></div>
+      <div class="step-body">
+        <p class="step-desc">Git is used by Claude Code to read and understand your project's file history.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">git --version</span><button class="copy-btn" onclick="copy(this,'git --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-label if-label">↳ If not installed</div>
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">winget install Git.Git</span><button class="copy-btn" onclick="copy(this,'winget install Git.Git')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+        <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span><strong>After installing Git</strong> — close and reopen PowerShell as Administrator.</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">4</div><div class="step-title">Check npm can install global packages</div></div>
+      <div class="step-body">
+        <p class="step-desc">You should see a folder path like <code>C:\Users\YourName\AppData\Roaming\npm</code>. If you see an error, run the two fix commands.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">npm config get prefix</span><button class="copy-btn" onclick="copy(this,'npm config get prefix')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-label if-label">↳ If error</div>
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">mkdir "$env:APPDATA\npm" -Force</span><button class="copy-btn" onclick='copy(this,"mkdir \"$env:APPDATA\\npm\" -Force")'><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">npm config set prefix "$env:APPDATA\npm"</span><button class="copy-btn" onclick='copy(this,"npm config set prefix \"$env:APPDATA\\npm\"")'><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">5</div><div class="step-title">Install Claude Code</div></div>
+      <div class="step-body">
+        <p class="step-desc">Downloads and installs Claude Code globally so it works from any folder on your computer.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">npm install -g @anthropic-ai/claude-code</span><button class="copy-btn" onclick="copy(this,'npm install -g @anthropic-ai/claude-code')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">6</div><div class="step-title">Verify the installation</div></div>
+      <div class="step-body">
+        <p class="step-desc">Confirm Claude Code installed correctly — you should see a version number in response.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">claude --version</span><button class="copy-btn" onclick="copy(this,'claude --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">7</div><div class="step-title">Log in to your Anthropic account</div></div>
+      <div class="step-body">
+        <p class="step-desc">Links Claude Code to your account. Requires Claude Pro, Max, or API access. Follow the browser prompt that opens.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">claude</span><button class="copy-btn" onclick="copy(this,'claude')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">8</div><div class="step-title">Test it works</div></div>
+      <div class="step-body">
+        <p class="step-desc">Navigate to any project folder and launch Claude Code.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">cd C:\path\to\your\project</span><button class="copy-btn" onclick="copy(this,'cd C:\\path\\to\\your\\project')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">claude</span><button class="copy-btn" onclick="copy(this,'claude')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num plain">↑</div><div class="step-title">Upgrading later</div></div>
+      <div class="step-body">
+        <p class="step-desc">Run this any time you want to update Claude Code to the latest version.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">$</span><span class="cmd-text">npm install -g @anthropic-ai/claude-code@latest</span><button class="copy-btn" onclick="copy(this,'npm install -g @anthropic-ai/claude-code@latest')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <footer class="footer">
+    <div class="footer-title">Notes</div>
+    <div class="footer-items">
+      <div class="footer-item"><span><strong>Account required</strong> — Claude Pro ($20/mo), Max ($100/mo), or API access. A free Claude account will not work.</span></div>
+      <div class="footer-item"><span><strong>winget missing?</strong> — Download Node.js from nodejs.org and Git from git-scm.com manually, then continue from Step 4.</span></div>
+      <div class="footer-item"><span><strong>Windows 10/11 only</strong> — winget requires Windows 10 version 1709 or later.</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════ MACOS ═══════════════════════════════ -->
+<div class="panel" id="panel-mac">
+  <div class="prereq">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Open <strong>Terminal</strong> — press <strong>⌘ Space</strong>, type "Terminal", press Enter</span>
+  </div>
+  <main class="main">
+
+    <div class="method-badge recommended">★ Recommended method — native installer (no Node.js required)</div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">1</div><div class="step-title">Check macOS version</div></div>
+      <div class="step-body">
+        <p class="step-desc">Claude Code requires macOS 13 (Ventura) or later. This command shows your current version.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">sw_vers -productVersion</span><button class="copy-btn" onclick="copy(this,'sw_vers -productVersion')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+        <div class="note warn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>If you see a version below 13.0, you will need to update macOS from System Settings → General → Software Update before continuing.</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">2</div><div class="step-title">Check Xcode Command Line Tools</div></div>
+      <div class="step-body">
+        <p class="step-desc">These tools include Git and other Unix utilities Claude Code depends on. If already installed, you'll see a version number.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">xcode-select --version</span><button class="copy-btn" onclick="copy(this,'xcode-select --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-label if-label">↳ If not installed (error or "command not found")</div>
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">xcode-select --install</span><button class="copy-btn" onclick="copy(this,'xcode-select --install')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+        <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>A popup dialog will appear. Click Install and wait for it to complete (~5–10 min). Then continue.</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">3</div><div class="step-title">Verify Git is available</div></div>
+      <div class="step-body">
+        <p class="step-desc">Git is included with Xcode tools. Confirm it's working before proceeding.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">git --version</span><button class="copy-btn" onclick="copy(this,'git --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">4</div><div class="step-title">Install Claude Code (native installer)</div></div>
+      <div class="step-body">
+        <p class="step-desc">This downloads the official signed binary directly from Anthropic. No Node.js needed. Auto-updates in the background.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">curl -fsSL https://claude.ai/install.sh | sh</span><button class="copy-btn" onclick="copy(this,'curl -fsSL https://claude.ai/install.sh | sh')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">5</div><div class="step-title">Reload your shell config</div></div>
+      <div class="step-body">
+        <p class="step-desc">This makes the <code>claude</code> command available in your terminal session. Run the one that matches your shell (zsh is the default on modern Macs).</p>
+        <div class="cmds">
+          <div class="cmd-label">zsh (default on macOS Catalina+)</div>
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">source ~/.zshrc</span><button class="copy-btn" onclick="copy(this,'source ~/.zshrc')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-label">bash (older Macs)</div>
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">source ~/.bash_profile</span><button class="copy-btn" onclick="copy(this,'source ~/.bash_profile')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+        <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Not sure which shell you have? Run <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:3px">echo $SHELL</code> — if it says zsh, use the first command.</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">6</div><div class="step-title">Verify the installation</div></div>
+      <div class="step-body">
+        <p class="step-desc">Confirm Claude Code installed correctly — you should see a version number in response.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">claude --version</span><button class="copy-btn" onclick="copy(this,'claude --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">7</div><div class="step-title">Run the health check</div></div>
+      <div class="step-body">
+        <p class="step-desc">This built-in command verifies your installation and account configuration are set up correctly.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">claude doctor</span><button class="copy-btn" onclick="copy(this,'claude doctor')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">8</div><div class="step-title">Log in to your Anthropic account</div></div>
+      <div class="step-body">
+        <p class="step-desc">Links Claude Code to your account. Requires Claude Pro, Max, or API access. A browser window will open for login.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">claude</span><button class="copy-btn" onclick="copy(this,'claude')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num">9</div><div class="step-title">Test it works</div></div>
+      <div class="step-body">
+        <p class="step-desc">Navigate to any project folder and launch Claude Code.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">cd ~/path/to/your/project</span><button class="copy-btn" onclick="copy(this,'cd ~/path/to/your/project')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">claude</span><button class="copy-btn" onclick="copy(this,'claude')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="method-divider">
+      <div class="method-divider-line"></div>
+      <div class="method-divider-text">Alternative: npm install method</div>
+      <div class="method-divider-line"></div>
+    </div>
+    <div class="method-badge alt">Use this only if the native installer above fails</div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num plain">A</div><div class="step-title">Check Node.js version</div></div>
+      <div class="step-body">
+        <p class="step-desc">The npm method requires Node.js v18 or higher. Check your version first.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">node --version</span><button class="copy-btn" onclick="copy(this,'node --version')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-label if-label">↳ If not installed or below v18</div>
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">brew install node</span><button class="copy-btn" onclick="copy(this,'brew install node')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+        <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>If <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:3px">brew</code> is missing, install Homebrew first: <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:3px">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num plain">B</div><div class="step-title">Fix npm global permissions (prevents errors)</div></div>
+      <div class="step-body">
+        <p class="step-desc">This prevents a common "permission denied" error when installing global npm packages on Mac. Run all three commands.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">mkdir ~/.npm-global</span><button class="copy-btn" onclick="copy(this,'mkdir ~/.npm-global')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">npm config set prefix '~/.npm-global'</span><button class="copy-btn" onclick="copy(this,`npm config set prefix '~/.npm-global'`)"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.zshrc && source ~/.zshrc</span><button class="copy-btn" onclick="copy(this,`echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.zshrc && source ~/.zshrc`)"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num plain">C</div><div class="step-title">Install Claude Code via npm</div></div>
+      <div class="step-body">
+        <p class="step-desc">Then verify and log in as usual (Steps 6–9 above apply identically).</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">npm install -g @anthropic-ai/claude-code</span><button class="copy-btn" onclick="copy(this,'npm install -g @anthropic-ai/claude-code')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="step-num plain">↑</div><div class="step-title">Upgrading later</div></div>
+      <div class="step-body">
+        <p class="step-desc">The native installer updates automatically. For the npm method, run this manually.</p>
+        <div class="cmds">
+          <div class="cmd-row"><span class="cmd-prompt">%</span><span class="cmd-text">npm install -g @anthropic-ai/claude-code@latest</span><button class="copy-btn" onclick="copy(this,'npm install -g @anthropic-ai/claude-code@latest')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <footer class="footer">
+    <div class="footer-title">Notes</div>
+    <div class="footer-items">
+      <div class="footer-item"><span><strong>Account required</strong> — Claude Pro ($20/mo), Max ($100/mo), or API access. A free Claude account will not work.</span></div>
+      <div class="footer-item"><span><strong>Apple Silicon (M1–M4)</strong> — fully supported. The native binary ships as arm64 and runs natively without Rosetta.</span></div>
+      <div class="footer-item"><span><strong>macOS 13+ required</strong> — Ventura or later. Check System Settings → General → Software Update if you need to upgrade.</span></div>
+      <div class="footer-item"><span><strong>Something broken?</strong> — Run <code style="font-family:var(--mono);font-size:12px">claude doctor</code> at any time — it auto-detects most configuration issues.</span></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+function switchOS(os) {
+  document.getElementById('panel-win').classList.toggle('active', os === 'win');
+  document.getElementById('panel-mac').classList.toggle('active', os === 'mac');
+  document.getElementById('btn-win').classList.toggle('active', os === 'win');
+  document.getElementById('btn-mac').classList.toggle('active', os === 'mac');
+}
+
+function copy(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('success');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg>Copied';
+    setTimeout(() => {
+      btn.classList.remove('success');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy';
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
